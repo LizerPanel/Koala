@@ -24,28 +24,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Locate Android Project
+      - name: Verify Android Project
         run: |
-          if [ -f "settings.gradle.kts" ]; then
-            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
-          elif [ -f "PROJECT_KOALA_FULL_SOURCE/PROJECT_KOALA_2/settings.gradle.kts" ]; then
-            echo "PROJECT_DIR=PROJECT_KOALA_FULL_SOURCE/PROJECT_KOALA_2" >> "$GITHUB_ENV"
-          else
-            echo "Android project not found"
-            exit 1
-          fi
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
-        run: gradle -p "$PROJECT_DIR" :app:assembleDebug
+        run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Koala-Android-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
